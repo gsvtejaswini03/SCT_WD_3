@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic‑Tac‑Toe</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: linear-gradient(145deg, #1b2b4e 0%, #2d3f66 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .game-container {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      border-radius: 3rem 3rem 2rem 2rem;
+      padding: 2rem 2rem 2.5rem;
+      box-shadow: 0 30px 40px rgba(0, 0, 0, 0.5), inset 0 1px 4px rgba(255, 255, 255, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      width: min(500px, 96%);
+    }
+    h1 {
+      text-align: center;
+      margin: 0 0 0.8rem 0;
+      font-weight: 400;
+      letter-spacing: 3px;
+      color: #f2e9d0;
+      text-shadow: 0 4px 8px #0f1a2b;
+      font-size: 2.1rem;
+      word-break: break-word;
+    }
+    .sub {
+      text-align: center;
+      margin-top: -0.8rem;
+      margin-bottom: 1.5rem;
+      color: #cbd5e6;
+      font-style: italic;
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+    /* mode switch */
+    .mode-bar {
+      display: flex;
+      justify-content: center;
+      gap: 1.2rem;
+      margin-bottom: 1.8rem;
+    }
+    .mode-btn {
+      background: rgba(10, 20, 40, 0.6);
+      border: 2px solid transparent;
+      padding: 0.5rem 1.8rem;
+      border-radius: 40px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #eaeef5;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 8px 0 #0f1a2b;
+      transform: translateY(0);
+      border: 1px solid #7f92b0;
+    }
+    .mode-btn.active {
+      background: #3f5e9c;
+      border-color: #fadd94;
+      color: white;
+      box-shadow: 0 4px 0 #1d2c44;
+      transform: translateY(4px);
+    }
+    .mode-btn:active {
+      box-shadow: 0 4px 0 #1d2c44;
+      transform: translateY(4px);
+    }
+    /* status */
+    .turn-indicator {
+      background: #0c1422c9;
+      border-radius: 60px;
+      padding: 0.7rem 1.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: white;
+      font-weight: 600;
+      font-size: 1.3rem;
+      border: 1px solid #afc3e0;
+      box-shadow: inset 0 2px 5px #00000055;
+    }
+    .turn-icon {
+      background: #203349;
+      padding: 0.5rem 1.3rem;
+      border-radius: 3rem;
+      color: #fbd26a;
+      font-size: 1.5rem;
+      min-width: 80px;
+      text-align: center;
+    }
+    .reset-btn {
+      background: #db8a5e;
+      border: none;
+      font-size: 1.5rem;
+      padding: 0.1rem 1.2rem;
+      border-radius: 3rem;
+      font-weight: bold;
+      color: #1e1e2a;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #6f3f28;
+      transition: 0.1s ease;
+      border: 1px solid #f6c89f;
+    }
+    .reset-btn:active {
+      box-shadow: 0 2px 0 #6f3f28;
+      transform: translateY(3px);
+    }
+    /* board */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      aspect-ratio: 1 / 1;
+      margin-bottom: 2rem;
+    }
+    .cell {
+      background: #1f2f46;
+      border-radius: 30px;
+      box-shadow: 0 12px 0 #0e1727, 0 0 0 2px #93a9ce inset;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5.2rem;
+      font-weight: 700;
+      color: #f4e9d8;
+      text-shadow: 0 3px 5px black;
+      transition: all 0.1s ease;
+      cursor: pointer;
+      aspect-ratio: 1 / 1;
+      line-height: 1;
+      user-select: none;
+    }
+    .cell:active:not(.disabled-cell) {
+      transform: scale(0.96);
+      box-shadow: 0 6px 0 #0e1727, 0 0 0 2px #ffd966 inset;
+    }
+    .cell.win-highlight {
+      background: #2b7a4b;
+      box-shadow: 0 8px 0 #115d34, 0 0 0 3px #fbe693;
+      color: white;
+      text-shadow: 0 2px 5px #002e12;
+      transform: translateY(2px);
+    }
+    .disabled-cell {
+      cursor: not-allowed;
+      opacity: 0.9;
+      filter: brightness(1.05);
+    }
+    .cell.win-highlight.disabled-cell {
+      cursor: default;
+      background: #2b7a4b;
+    }
+    
+    .game-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #ceddec;
+      font-size: 1.2rem;
+      background: #0e1b2bb3;
+      padding: 0.8rem 1.8rem;
+      border-radius: 40px;
+      border: 1px solid #4777b3;
+    }
+    .message-area {
+      font-weight: 500;
+      background: #152435;
+      padding: 0.4rem 1.3rem;
+      border-radius: 30px;
+      min-width: 140px;
+      text-align: center;
+      color: #dfeefa;
+    }
+    .draw-message {
+      background: #c9852e;
+      color: #1d2c2f;
+      font-weight: 600;
+      box-shadow: 0 0 0 2px #f7d070;
+    }
+    .new-game-tip {
+      font-size: 1rem;
+      background: #334e74;
+      padding: 0.4rem 1rem;
+      border-radius: 2rem;
+    }
+    
+    .footer-note {
+      margin-top: 0.5rem;
+      text-align: center;
+      color: #a3b9da;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+<div class="game-container">
+  <h1>⚔️ TIC‑TAC‑TOE ⚔️</h1>
+  <div class="sub">SkillCraft Technology</div>
+
+  
+  <div class="mode-bar">
+    <button class="mode-btn active" id="mode2p">👥 2‑Player</button>
+    <button class="mode-btn" id="modeCpu">💻 vs Computer</button>
+  </div>
+
+  
+  <div class="turn-indicator">
+    <span class="turn-icon" id="turnDisplay">❌</span>
+    <button class="reset-btn" id="resetBoard">↻</button>
+  </div>
+
+  
+  <div class="board" id="board">
+    <!-- 9 cells will be injected via JS, but static backup for clarity -->
+  </div>
+
+  <div class="game-footer">
+    <div class="message-area" id="gameMessage"> •  your turn  • </div>
+    <div class="new-game-tip">✨ auto new after end</div>
+  </div>
+  <div class="footer-note">win = green · draw = orange</div>
+</div>
+
+<script>
+  (function() {
+    // ---------- state ----------
+    let board = Array(9).fill(null);
+    let currentPlayer = 'X';
+    let gameActive = true;
+    let againstComputer = false;
+    let winnerCombo = null;
+
+    // DOM elements
+    const boardEl = document.getElementById('board');
+    const turnDisplay = document.getElementById('turnDisplay');
+    const gameMessage = document.getElementById('gameMessage');
+    const resetBtn = document.getElementById('resetBoard');
+    const mode2p = document.getElementById('mode2p');
+    const modeCpu = document.getElementById('modeCpu');
+
+    function renderBoard() {
+      // clear board
+      boardEl.innerHTML = '';
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        if (!gameActive || board[i] !== null) {
+          cell.classList.add('disabled-cell');
+        }
+    
+        if (winnerCombo && winnerCombo.includes(i)) {
+          cell.classList.add('win-highlight');
+        }
+        cell.dataset.index = i;
+        cell.textContent = board[i] || '';
+        boardEl.appendChild(cell);
+      }
+      // update turn / message
+      updateStatusDisplay();
+    }
+
+    function updateStatusDisplay() {
+      if (!gameActive) {
+        if (winnerCombo) {
+          const winner = board[winnerCombo[0]]; // X or O
+          turnDisplay.textContent = winner === 'X' ? '❌' : '⭕';
+          gameMessage.textContent = `🏆 ${winner} wins!`;
+          gameMessage.classList.remove('draw-message');
+        } else {
+          // draw
+          turnDisplay.textContent = '🤝';
+          gameMessage.textContent = '❗ DRAW ❗';
+          gameMessage.classList.add('draw-message');
+        }
+      } else {
+        // game active
+        turnDisplay.textContent = currentPlayer === 'X' ? '❌' : '⭕';
+        gameMessage.textContent = `• ${currentPlayer} turn •`;
+        gameMessage.classList.remove('draw-message');
+      }
+    }
+
+    function checkWinnerOnBoard(brd) {
+      const lines = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]         
+      ];
+      for (let line of lines) {
+        const [a,b,c] = line;
+        if (brd[a] && brd[a] === brd[b] && brd[a] === brd[c]) {
+          return { winner: brd[a], combo: line };
+        }
+      }
+      return { winner: null, combo: null };
+    }
+
+    // check if board is full (no nulls)
+    function isBoardFull(brd) {
+      return brd.every(cell => cell !== null);
+    }
+
+
+    function evaluateAndAutoNew(ignoreAuto = false) {
+      const { winner, combo } = checkWinnerOnBoard(board);
+      if (winner) {
+        // winner found
+        gameActive = false;
+        winnerCombo = combo;
+        renderBoard();  // show green highlights
+        
+        setTimeout(() => {
+          
+          if (!gameActive && winnerCombo) {
+            resetGame();  // auto new game (keeps mode)
+          }
+        }, 1200);
+        return true; // indicates win triggered
+      } 
+      else if (isBoardFull(board)) {
+        // draw
+        gameActive = false;
+        winnerCombo = null;
+        renderBoard();
+        setTimeout(() => {
+          if (!gameActive && !winnerCombo) {
+            resetGame();
+          }
+        }, 1200);
+        return false;
+      }
+
+      return null;
+    }
+
+    function resetGame() {
+      board = Array(9).fill(null);
+      currentPlayer = 'X';   // always X start
+      gameActive = true;
+      winnerCombo = null;
+      renderBoard();
+    }
+
+    function handleMove(index) {
+      if (!gameActive) return false;
+      if (board[index] !== null) return false;
+
+      board[index] = currentPlayer;
+      const endStatus = evaluateAndAutoNew();
+
+      if (endStatus === null) { 
+        currentPlayer = (currentPlayer === 'X' ? 'O' : 'X');
+        renderBoard();
+
+        if (againstComputer && gameActive && currentPlayer === 'O') {
+          setTimeout(computerMove, 400);
+        }
+      } else {
+        // game ended (win/draw) -> renderBoard already called inside evaluateAndAutoNew
+        // but we need to ensure currentPlayer not switched incorrectly
+        // evaluateAndAutoNew already called renderBoard
+        // additionally if computer mode and just moved and ended, nothing else
+      }
+      return true;
+    }
+
+    function computerMove() {
+      if (!gameActive) return;
+      if (!againstComputer) return;
+      if (currentPlayer !== 'O') return;
+
+      const emptyIndices = board.reduce((acc, cell, idx) => {
+        if (cell === null) acc.push(idx);
+        return acc;
+      }, []);
+
+      if (emptyIndices.length === 0) return;
+
+      const randomIndex = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+      board[randomIndex] = 'O';
+
+      const endStatus = evaluateAndAutoNew();
+
+      if (endStatus === null) {
+        currentPlayer = 'X';
+        renderBoard();
+      } else {
+        // game ended & timer reset
+        // no further move
+      }
+    }
+
+    function manualReset() {
+      resetGame();
+    }
+
+    function setMode(isCpu) {
+      againstComputer = isCpu;
+      mode2p.classList.toggle('active', !isCpu);
+      modeCpu.classList.toggle('active', isCpu);
+      resetGame();
+    }
+
+    boardEl.addEventListener('click', (e) => {
+      const cell = e.target.closest('.cell');
+      if (!cell) return;
+      const index = cell.dataset.index;
+      if (index === undefined) return;
+
+      if (!gameActive || board[index] !== null) return;
+
+      if (againstComputer && currentPlayer === 'O') {
+        // computer's turn, they must wait
+        return;
+      }
+
+      handleMove(index);
+    });
+
+    resetBtn.addEventListener('click', manualReset);
+
+    mode2p.addEventListener('click', () => setMode(false));
+    modeCpu.addEventListener('click', () => setMode(true));
+
+    // ---- initial render ----
+    resetGame();
+
+  })();
+</script>
+</body>
+</html>
